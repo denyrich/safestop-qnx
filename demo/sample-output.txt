@@ -1,0 +1,59 @@
+=== 1/3  clean run (expect E-STOP ~2.5 s, 0 deadline misses) ===
+[warn] SCHED_FIFO prio 90 unavailable for watchdog (Operation not permitted) — running SCHED_OTHER; on QNX 8.0 the microkernel enforces this priority.
+[warn] SCHED_FIFO prio 80 unavailable for sensor (Operation not permitted) — running SCHED_OTHER; on QNX 8.0 the microkernel enforces this priority.
+[warn] SCHED_FIFO prio 70 unavailable for controller (Operation not permitted) — running SCHED_OTHER; on QNX 8.0 the microkernel enforces this priority.
+SafeStop RTOS demo — QNX-style microkernel message passing
+tick=10 ms  deadline=20000 us  watchdog=300 ms  fault=none  run=5s
+[sensor] seq=100 dist=2.00 m temp=45.0 C -> RUNNING
+[sensor] seq=200 dist=1.00 m temp=50.0 C -> RUNNING
+[ctrl] *** E-STOP *** seq=251 dist=0.49 m temp=52.5 C (limits: 0.50 m / 85 C)
+[sensor] seq=300 dist=0.05 m temp=55.0 C -> E-STOP
+[sensor] seq=400 dist=0.05 m temp=60.0 C -> E-STOP
+
+--- SafeStop report -------------------------------------------
+cycles completed : 492
+E-STOP events    : 1
+watchdog FAILSAFE: no
+send timeouts    : 0
+latency us  min/avg/p95/p99/max : 13 / 81 / 128 / 258 / 1214
+deadline misses (>20000 us)        : 0 / 492 (0.0%)
+CSV log          : log-clean.csv
+verdict          : CLEAN — every cycle met its deadline
+
+=== 2/3  stuck-sensor fault (expect watchdog FAILSAFE, exit 3) ===
+[warn] SCHED_FIFO prio 90 unavailable for watchdog (Operation not permitted) — running SCHED_OTHER; on QNX 8.0 the microkernel enforces this priority.
+[warn] SCHED_FIFO prio 80 unavailable for sensor (Operation not permitted) — running SCHED_OTHER; on QNX 8.0 the microkernel enforces this priority.
+[warn] SCHED_FIFO prio 70 unavailable for controller (Operation not permitted) — running SCHED_OTHER; on QNX 8.0 the microkernel enforces this priority.
+SafeStop RTOS demo — QNX-style microkernel message passing
+tick=10 ms  deadline=20000 us  watchdog=300 ms  fault=stuck-sensor  run=5s
+[sensor] FAULT INJECTED: freezing for 2 s (seq=100)
+[watchdog] *** FAILSAFE *** heartbeat stale — sensor silent 293 ms, controller silent 304 ms (trip threshold 300 ms) — forcing E-STOP
+
+--- SafeStop report -------------------------------------------
+cycles completed : 99
+E-STOP events    : 0
+watchdog FAILSAFE: TRIPPED
+send timeouts    : 0
+latency us  min/avg/p95/p99/max : 15 / 83 / 204 / 435 / 435
+deadline misses (>20000 us)        : 0 / 99 (0.0%)
+CSV log          : log-stuck.csv
+verdict          : FAILSAFE WORKED — guardian caught the fault
+
+=== 3/3  slow-controller fault (expect deadline misses, no FAILSAFE) ===
+[warn] SCHED_FIFO prio 90 unavailable for watchdog (Operation not permitted) — running SCHED_OTHER; on QNX 8.0 the microkernel enforces this priority.
+[warn] SCHED_FIFO prio 80 unavailable for sensor (Operation not permitted) — running SCHED_OTHER; on QNX 8.0 the microkernel enforces this priority.
+[warn] SCHED_FIFO prio 70 unavailable for controller (Operation not permitted) — running SCHED_OTHER; on QNX 8.0 the microkernel enforces this priority.
+SafeStop RTOS demo — QNX-style microkernel message passing
+tick=10 ms  deadline=20000 us  watchdog=300 ms  fault=slow-controller  run=5s
+
+--- SafeStop report -------------------------------------------
+cycles completed : 56
+E-STOP events    : 0
+watchdog FAILSAFE: no
+send timeouts    : 0
+latency us  min/avg/p95/p99/max : 80117 / 80210 / 80309 / 80608 / 80608
+deadline misses (>20000 us)        : 56 / 56 (100.0%)
+CSV log          : log-slow.csv
+verdict          : DEADLINE MISSES — see fault mode
+
+CSVs: log-clean.csv log-stuck.csv log-slow.csv
